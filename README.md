@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Relay Support Board
 
 Relay is a customer support ticket board for the ARRAYS Track A challenge. Create tickets, search their title and description, filter by status and priority, and move tickets through Open → In progress → Resolved. Priority changes and deletions also persist in PostgreSQL.
@@ -73,3 +74,6 @@ Render's free web service sleeps after inactivity and can take about a minute to
 | 45–60 sec | Explain the last-page deletion case, or show how an empty title produces inline validation and the API independently rejects it with HTTP 400. |
 
 Record with your microphone enabled. Share the Loom or Drive link with anyone who has the link, then open it in a private window before sending it.
+=======
+# relay-support-board
+>>>>>>> 22aeba298b458c2b70e8654b530e0521baf586af
