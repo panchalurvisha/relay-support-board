@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Circle, CircleCheck,
+  ArrowRight, Check, ChevronLeft, ChevronRight, Circle, CircleCheck,
   CircleDashed, Headset, Inbox, LoaderCircle, Plus, Search, Trash2,
 } from 'lucide-react';
 import { PRIORITIES, STATUSES } from '../shared/tickets.js';
@@ -13,7 +13,7 @@ const statusIcon = { Open: Circle, 'In-Progress': CircleDashed, Resolved: Circle
 const statusClass = { Open: 'open', 'In-Progress': 'progress', Resolved: 'resolved' };
 const nextStatus = { Open: 'In-Progress', 'In-Progress': 'Resolved', Resolved: 'Open' };
 
-function TicketCard({ ticket, busy, onChange }) {
+function TicketCard({ ticket, disabled, saving, onChange }) {
   const StatusIcon = statusIcon[ticket.status];
   const next = nextStatus[ticket.status];
 
@@ -36,17 +36,17 @@ function TicketCard({ ticket, busy, onChange }) {
       <div className="ticket-actions">
         <label className={`priority-control ${ticket.priority.toLowerCase()}`}>
           <span className="priority-dot" aria-hidden="true" />
-          <select aria-label={`Priority for ticket #${ticket.id}`} value={ticket.priority} disabled={busy}
+          <select aria-label={`Priority for ticket #${ticket.id}`} value={ticket.priority} disabled={disabled}
             onChange={(event) => onChange(ticket, 'PATCH', { priority: event.target.value })}>
             {PRIORITIES.map((priority) => <option key={priority}>{priority}</option>)}
           </select>
         </label>
         <div className="ticket-buttons">
-          <button type="button" className="button ticket-status" disabled={busy} onClick={() => onChange(ticket, 'PATCH', { status: next })}>
-            {busy ? <LoaderCircle className="spin" size={15} aria-hidden="true" /> : next === 'Resolved' ? <Check size={15} aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}
+          <button type="button" className="button ticket-status" disabled={disabled} onClick={() => onChange(ticket, 'PATCH', { status: next })}>
+            {saving ? <LoaderCircle className="spin" size={15} aria-hidden="true" /> : next === 'Resolved' ? <Check size={15} aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}
             {next === 'In-Progress' ? 'Start progress' : next === 'Resolved' ? 'Resolve' : 'Reopen'}
           </button>
-          <button type="button" className="button icon-button delete" disabled={busy} onClick={remove}
+          <button type="button" className="button icon-button delete" disabled={disabled} onClick={remove}
             aria-label={`Delete ticket #${ticket.id}`} title="Delete ticket">
             <Trash2 size={16} aria-hidden="true" />
           </button>
@@ -183,7 +183,7 @@ export default function App() {
               <>
                 <ul className="ticket-list">
                   {result.tickets.map((ticket) => <TicketCard key={ticket.id} ticket={ticket}
-                    busy={busyId !== null} onChange={change} />)}
+                    disabled={busyId !== null} saving={busyId === ticket.id} onChange={change} />)}
                 </ul>
                 {result.totalPages > 1 && (
                   <nav className="pagination" aria-label="Ticket pages">
@@ -199,9 +199,7 @@ export default function App() {
               <div className="placeholder">
                 <Inbox size={27} aria-hidden="true" />
                 <strong>{filtered ? 'No tickets match these filters.' : 'No tickets yet.'}</strong>
-                {filtered ? <button type="button" className="button secondary" onClick={() => setQuery(noFilters)}>
-                  <ArrowLeft size={16} aria-hidden="true" /> Clear filters
-                </button> : <p>Create a ticket to start the queue.</p>}
+                {!filtered && <p>Create a ticket to start the queue.</p>}
               </div>
             )}
           </section>
